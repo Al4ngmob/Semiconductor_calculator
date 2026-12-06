@@ -17,6 +17,16 @@ class Ni_temp_dependant(Calculator):
         self.Eg: float = 0.0
         self.temp: float = 0.0
 
+    def info(self):
+        super().info()
+        print(f"""Ni (Intrinsic carrier concentration) as format 1.0e10 in unit cm^(-3)
+            Nc (Conduction band effective density of states) as format 1.0e10 in unit cm^(-3)
+            Nv (Valence band effective density of states) as format 1.0e10 in unit cm^(-3)
+            Eg (Bandgap energy) as format 2.123 in units eV
+            T (Temperature) 300.123 in kelvin
+            It also has Boltzmann constant (Kb) as {Kb} eV
+            While it accepts negative values those wouldnt be correct values""")
+
     def options(self) -> None:
         while True:
             print("Solve for:")
@@ -24,22 +34,24 @@ class Ni_temp_dependant(Calculator):
             print("2.- Nc")
             print("3.- Nv")
             print("4.- Eg")
-            print("5.- T\n")
-            option = input().strip()
+            print("5.- T")
+            option = input("input as number").strip()
             if option in ("1", "2", "3", "4", "5"):
                 self.option = int(option)
                 break
             print("invalid option\n")
 
     def database(self) -> None:
+        super().database()
         while True:
-            print("select material only at 300k")
-            print("1.- Silicon (Si): ni = 1.5e10, Eg = 1.12 eV")
-            print("2.- Germanium (Ge): ni = 2.4e13, Eg = 0.66 eV")
-            print("3.- Gallium arsenide (GaAs): ni = 2.1e6, Eg = 1.43 eV")
-            print("4.- other")
-            option = input().strip()
-            if option in ("1", "2", "3"):
+            print("""select material (only at 300k) if not select 0:
+            1.- Silicon (Si): ni = 1.5e10, Eg = 1.12 eV
+            2.- Germanium (Ge): ni = 2.4e13, Eg = 0.66 eV
+            3.- Gallium arsenide (GaAs): ni = 2.1e6, Eg = 1.43 eV
+            4.- Indium Phosphide (InP): ni = 1.3e7, Eg = 1.34 ev
+            0.- other:""")
+            option = input("Input options: ").strip()
+            if option in ("1", "2", "3", "4"):
                 self.temp = 300.0
             match option:
                 case "1":
@@ -47,26 +59,37 @@ class Ni_temp_dependant(Calculator):
                     self.Eg = 1.12
                     self.material = "Silicon"
                     break
+
                 case "2":
                     self.Ni = 2.4e13
                     self.Eg = 0.66
                     self.material = "Germanium"
                     break
+
                 case "3":
                     self.Ni = 2.1e6
                     self.Eg = 1.43
                     self.material = "GaAs"
                     break
+
                 case "4":
+                    self.Ni = 1.3e6
+                    self.Eg = 1.34
+                    self.material = "InP"
+                    break
+
+                case "0":
                     self.material = "Other"
                     print("You will need to input Ni, Eg, T")
                     break
+
                 case _:
                     print("invalid option\n")
 
-    def calculate(self, option: int) -> str:
-        format_result: str = ""
-        match option:
+    def calculate(self):
+        super().calculate()
+
+        match self.option:
             case 1:  # Solve for Ni
                 self.solve_for = "Solve for Ni"
                 self.Nc = float(input("Input for Nc: "))
@@ -114,8 +137,24 @@ class Ni_temp_dependant(Calculator):
                 self.temp = float(self.Eg / (Kb * np.log((self.Nc * self.Nv) / self.Ni**2)))
                 self.result = self.temp
 
-        if option > 3:
-            format_result = f"{round(float(self.result), 3)}"
+    def report(self):
+        format_result: str = ""
+
+        super().report()
+
+        if self.option <= 3:
+            format_result = f"{self.result:.3e} cm^(-3)"
+        elif self.option == 4:
+            format_result = f"{round(float(self.result), 3)} eV"
         else:
-            format_result = f"{self.result:.3e}"
-        return format_result
+            format_result = f"{round(float(self.result), 3)} k"
+
+        print(f"""
+            {self.solve_for} = {format_result}
+            Values:
+               Ni (Intrinsic carrier concentration): {self.Ni:.3e} cm^(-3)
+               Nc (Conduction band effective density of states): {self.Nc:.3e} cm^(-3)
+               Nv (Valence band effective density of states): {self.Nv:.3e} cm^(-3)
+               Eg (Bandgap energy): {round(float(self.Eg), 3)} eV
+               T (Temperature): {round(float(self.temp), 3)} k
+            """)
