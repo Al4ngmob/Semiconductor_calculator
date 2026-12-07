@@ -1,5 +1,8 @@
 
 class Calculator:
+    def __init__(self) -> None:
+        self.type = "calculator"
+
     def database(self):
         print("""
         #######################################

@@ -9,21 +9,46 @@ A modular command-line application written in Python for solving semiconductor p
 ### 1. `Ni_temp_dependant` (`Ni_calculator.py`)
 Solves for any single variable in the temperature-dependent intrinsic carrier concentration equation:
 
-\[n_i = \sqrt{N_c N_v} \exp\left(\frac{-E_g}{2 k_B T}\right)\]
+```text
+nᵢ = √(Nc · Nv) · exp(-Eg / (2 · kB · T))
+```
 
-* **Constants Used:** Boltzmann constant \(k_B = 8.617 \times 10^{-5}\text{ eV/K}\)
+* **Constants Used:** Boltzmann constant `kB = 8.617 × 10⁻⁵ eV/K`
 * **Variables Supported:**
-  1. **`Ni`** — Intrinsic carrier concentration (\(\text{cm}^{-3}\))
-  2. **`Nc`** — Conduction band effective density of states (\(\text{cm}^{-3}\))
-  3. **`Nv`** — Valence band effective density of states (\(\text{cm}^{-3}\))
-  4. **`Eg`** — Bandgap energy (\(\text{eV}\))
-  5. **`T`** — Absolute temperature (\(\text{K}\))
+  1. **`Ni`** — Intrinsic carrier concentration (`cm⁻³`)
+  2. **`Nc`** — Conduction band effective density of states (`cm⁻³`)
+  3. **`Nv`** — Valence band effective density of states (`cm⁻³`)
+  4. **`Eg`** — Bandgap energy (`eV`)
+  5. **`T`** — Absolute temperature (`K`)
 * **Built-in 300 K Material Presets** *(available when solving for `Nc` or `Nv`)*:
-  * **Silicon (Si):** \(n_i = 1.5 \times 10^{10}\text{ cm}^{-3}\), \(E_g = 1.12\text{ eV}\)
-  * **Germanium (Ge):** \(n_i = 2.4 \times 10^{13}\text{ cm}^{-3}\), \(E_g = 0.66\text{ eV}\)
-  * **Gallium Arsenide (GaAs):** \(n_i = 2.1 \times 10^{6}\text{ cm}^{-3}\), \(E_g = 1.43\text{ eV}\)
-  * **Indium Phosphide (InP):** \(n_i = 1.3 \times 10^{7}\text{ cm}^{-3}\), \(E_g = 1.34\text{ eV}\)
-  * **Other (`0`):** Custom user-entered values for \(n_i\), \(E_g\), and \(T\)
+  * **Silicon (Si):** `nᵢ = 1.5 × 10¹⁰ cm⁻³`, `Eg = 1.12 eV`
+  * **Germanium (Ge):** `nᵢ = 2.4 × 10¹³ cm⁻³`, `Eg = 0.66 eV`
+  * **Gallium Arsenide (GaAs):** `nᵢ = 2.1 × 10⁶ cm⁻³`, `Eg = 1.43 eV`
+  * **Indium Phosphide (InP):** `nᵢ = 1.3 × 10⁷ cm⁻³`, `Eg = 1.34 eV`
+  * **Other (`0`):** Custom user-entered values for `nᵢ`, `Eg`, and `T`
+
+---
+
+### 2. `major_minor_calculator` (`Ni_calculator.py`)
+Solves for carrier concentrations and automatically classifies the semiconductor type (`N-type`, `P-type`, or `Intrinsic`) using the **Law of Mass Action** and **Charge Neutrality**:
+
+```text
+nᵢ² = n · p      and      p + Nd = n + Na
+```
+
+* **Calculation Modes Supported:**
+  1. **`n` (Electrons)** — Solves `n = nᵢ² / p` given `p` and `nᵢ`
+  2. **`p` (Holes)** — Solves `p = nᵢ² / n` given `n` and `nᵢ`
+  3. **`n` and `p` (Extrinsic / Compensated)** — Solves exact carrier concentrations from donor (`Nd`) and acceptor (`Na`) doping concentrations:
+     * If `Nd ≥ Na`: `n = (Nd - Na)/2 + √(((Nd - Na)/2)² + nᵢ²)`,  `p = nᵢ² / n`
+     * If `Na > Nd`: `p = (Na - Nd)/2 + √(((Na - Nd)/2)² + nᵢ²)`,  `n = nᵢ² / p`
+  4. **`ni` (Intrinsic Concentration)** — Solves `nᵢ = √(n · p)` given `n` and `p`
+* **Built-in 300 K Material Presets** *(available in modes `1`, `2`, and `3`)*:
+  * **Silicon (Si):** `nᵢ = 1.5 × 10¹⁰ cm⁻³`
+  * **Germanium (Ge):** `nᵢ = 2.4 × 10¹³ cm⁻³`
+  * **Gallium Arsenide (GaAs):** `nᵢ = 2.1 × 10⁶ cm⁻³`
+  * **Indium Phosphide (InP):** `nᵢ = 1.3 × 10⁷ cm⁻³`
+  * **Other (`0`):** Custom user-entered value for `nᵢ`
 
 ---
 
@@ -32,16 +57,16 @@ Solves for any single variable in the temperature-dependent intrinsic carrier co
 ```text
 ├── main.py             # Entry point, main loop, and calculator selector menu
 ├── calculator.py       # Base Calculator class providing standardized CLI banners/methods
-└── Ni_calculator.py    # Temperature-dependent intrinsic carrier concentration calculator
+└── Ni_calculator.py    # Intrinsic (Ni_temp_dependant) and carrier concentration (major_minor_calculator) calculators
 ```
 
 ### Architecture & Workflow
 Every calculator inherits from `Calculator` (`calculator.py`) and follows a consistent lifecycle orchestrated by `select()` in `main.py`:
 1. `info()` — Displays required input formats, units, and constants.
-2. `options()` — Prompts the user to select which variable to solve for.
+2. `options()` — Prompts the user to select which variable or mode to solve for.
 3. `database()` *(optional)* — Lets the user load 300 K textbook material presets or enter custom values.
-4. `calculate()` — Prompts for remaining variables and computes the result using NumPy.
-5. `report()` — Prints the formatted result alongside all five parameter values.
+4. `calculate()` — Prompts for remaining variables, validates against division by zero, and computes the result using NumPy.
+5. `report()` — Prints the formatted result alongside all parameter values and material classification.
 
 ---
 
@@ -69,7 +94,6 @@ python main.py
 ## Future Roadmap
 
 More semiconductor physics calculators will be added to `main.py` in future updates, such as:
-* Majority and minority carrier concentrations ($n_0, p_0, N_d, N_a$)
-* Fermi level and intrinsic energy level calculations ($E_F, E_i$)
+* Fermi level and intrinsic energy level calculations (`EF`, `Ei`)
 * Carrier mobility, resistivity, and conductivity
 * Drift and diffusion current densities
