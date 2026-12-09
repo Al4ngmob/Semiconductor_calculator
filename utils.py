@@ -30,10 +30,12 @@ def press_enter_to_continue(prompt="Press Enter to continue...", interval=0.5):
         sys.stdout.write("\r" + " " * len(prompt) + "\r\033[?25h")
         sys.stdout.flush()
 
-def get_float_input(prompt: str = "", default: float = 0.0) -> float:
+def get_float_input(
+    prompt: str = "", default: float = 0.0, allow_zero: bool = True
+) -> float:
     while True:
         raw = input(prompt).strip()
-        if raw == "":
+        if raw == "" and allow_zero:
             return default
         try:
             value = float(raw)
@@ -45,8 +47,11 @@ def get_float_input(prompt: str = "", default: float = 0.0) -> float:
             print("Invalid input: enter a real finite number.")
             continue
 
-        if value < 0:
+        if allow_zero and value < 0:
             print("Invalid input: value cannot be negative. Try again.")
+            continue
+        elif not allow_zero and value <= 0:
+            print("Invalid input: value must be greater than 0. Try again.")
             continue
 
         return value
