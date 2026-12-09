@@ -6,8 +6,9 @@ from Ni_calculator import Ni_temp_dependant, major_minor_calculator
 def chk_for_yn_answer():
     chk = True
     while True:
-        print("Is this the calculator you need?")
-        y_n = input("Input y to start calculator: ").lower()
+        y_n = input("""
+            Is this the calculator you need?
+            Input y to start calculator: """).lower()
         if y_n == "y":
             break
         else:
@@ -36,7 +37,7 @@ def select():
         2.- Ni_temp_dependant (nᵢ = √(Nc·Nv) · exp(-Eg / (2·kB·T)))
         0.- Exit
         """)
-    option = input("input as number: ")
+    option = input("input as number: ").strip()
     match option:
         case "1":
             calc = major_minor_calculator()
@@ -50,14 +51,11 @@ def select():
         case _:
             print("invalid option\n")
 
-    calc.info()
+    calc._info()
     chk = chk_for_yn_answer()
     if chk == False:
         return 0
-    calc.options()
-    calc.database()
-    calc.calculate()
-    calc.report()
+    calc._process()
 
 #main loop
 def main():
