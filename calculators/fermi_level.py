@@ -1,0 +1,496 @@
+import numpy as np
+from utils import get_float_input, press_enter_to_continue
+
+from calculators.base import Calculator
+
+Kb: float = 8.617e-5
+
+class fermi_level_calculator(Calculator):
+    def __init__(self) -> None:
+        super().__init__()
+        self.type = "nᵢ^2 = (n * p) and  P + Nd = n + Na"
+        self.material_type = ""
+        self.material: str = "other"
+        self.Ei: float = 0.0
+        self.EF: float = 0.0
+        self.Ev: float = 0.0
+        self.Eg: float = 0.0
+        self.Ni: float = 0.0
+        self.Nc: float = 0.0
+        self.Nv: float = 0.0
+        self.n: float = 0.0
+        self.n: float = 0.0
+        self.T: float = 0.0
+
+    def _info(self):
+        super()._info()
+        print("""
+            Parameters and units:
+                Ei (Intrinsic Fermi Energy level) as format 1.123 in unit eV
+            		EF (Fermi Energy level) as format 1.123 in unit eV
+            		Ec (Conduction Band edge energy) as format 1.123 in unit eV
+            		Ev (Valence Band edge energy) as format 1.123 in unit eV or keep as 0 for convention (then Ec = Eg )
+            		Eg (Bandgap energy) as format 1.123 in unit eV == Ec - Ev
+            		Nc (Conduction Band efective density of states) as format 1.0e10 in unit cm^(-3)
+            		Nv (Valence Band efective density of states) as format 1.0e10 in unit cm^(-3)
+            		Ni (Intrinsic carrier concentration) as format 1.0e10 in unit cm^(-3)
+            		n (Electron carrier concentration) as format 1.0e10 in unit cm^(-3)
+            		p (Hole carrier concentration) as format 1.0e10 in unit cm^(-3)
+            		T (Absolute temperature) as format 300 in unit K must be more than 0""")
+
+    def _choose_form(self):
+        while True:
+            form = input("""
+                Select formula:
+                Enter 1 for Intrinsic Fermi Level
+                Ei = (Ec + Ev) / 2 + (Kb * T / 2) * ln(Nv / Nc):
+                    Input all but one (wich will be calculated):
+                    		Ei (Intrinsic Fermi Energy level)
+                        Eg (Bandgap energy) == Ec - Ev (only input Ec and Ev if Eg is not known)
+                    		Ec (Conduction Band edge energy) 
+                    		Ev (Valence Band edge energy) (leave Eg, Ec, Ev as 0 if you want to calculate Eg)
+                        	T (Absolute temperature)
+                        	Nv (Valence Band efective density of states)
+                        	Nc (Conduction Band efective density of states)
+                        
+                Enter 2 for Extrinsic Fermi level Relative to Ei 
+                EF = Ei + (Kb * T) * ln((n or p) / Ni):
+                    Input all but one (wich will be calculated):
+                        	EF (Fermi Energy level)
+                        	Ei (Intrinsic Fermi Energy level)
+                        	T (Absolute temperature)
+                        	n (Electron carrier concentration)
+                        	p (Hole carrier concentration)
+                        	Ni (Intrinsic carrier concentration)
+                Enter 3 for Extrinsic Fermi level Relative to Band edges 
+                EF = (Ev or EC) + (Kb * T) * ln((Nv for Ev or Nc for Ec) / Ni):
+                    Input all but one (wich will be calculated):
+                        	Ec (Conduction Band edge energy)
+                        	Ev (Fermi Energy level)	
+                        	Nc (Conduction Band efective density of states)
+                        	Nv (Valence Band efective density of states)
+                        	T (Absolute temperature)
+                        	Ni (Intrinsic carrier concentration)
+                        """).strip()
+            if form == "1":
+                self.type = "Ei = (Ec + Ev) / 2 + (Kb * T / 2) * ln(Nv / Nc)"
+                break
+            elif form == "2":
+                self.type = "EF = Ei + (Kb * T) * ln((n or p) / Ni)"
+                break
+            elif form == "3":
+                self.type = "EF = (Ev or EC) + (Kb * T) * ln((Nv for Ev or Nc for Ec) / Ni)"
+                break
+            else:
+                print("Invalid input")
+
+    def _process(self):
+        if not self.var_change:
+            self._choose_form()
+        print("selected: fermi_level_calculator")
+        print(f"Formula {self.type}")
+        print("Stored materials only available for formula Ei = (Ec + Ev) / 2 + (Kb * T / 2) * ln(Nv / Nc)")
+        press_enter_to_continue()
+        super()._process()
+
+    def _database(self) -> None:
+        super()._database()
+        if self.type != "Ei = (Ec + Ev) / 2 + (Kb * T / 2) * ln(Nv / Nc)":
+            return
+        while True:
+            print("""if you select a material only Ei can be calculated
+            select material (only at 300k) and taking Ev = 0 eV as reference so Ec = Eg if not select 0:
+            1.- Silicon (Si): ni = 1.5e10, Eg = 1.12 Ev, Nc = 2.8e19 cm^(-3), Nv = 1.04e19 cm^(-3)
+            2.- Germanium (Ge): ni = 2.4e13, Eg = 0.66 Ev, Nc = 1.04e19 cm^(-3), Nv = 6.0e18 cm^(-3)
+            3.- Gallium arsenide (GaAs): ni = 2.1e6, Eg = 1.43 Ev, Nc = 4.7e17 cm^(-3), Nv = 7.0e18 cm^(-3)
+            4.- Indium Phosphide (InP): ni = 1.3e7, Eg = 1.34 Ev, Nc = 5.7e17 cm^(-3), Nv = 1.1e19 cm^(-3)
+            0.- other:""")
+            material = input("Input option: ").strip()
+            match material:
+                case "1":
+                    self.Ni = 1.5e10
+                    self.Eg = 1.12
+                    self.Nc = 2.8e19
+                    self.Nv = 1.04e19
+                    self.material = "Silicon"
+                    break
+
+                case "2":
+                    self.Ni = 2.4e13
+                    self.Eg = 0.66
+                    self.Nc = 1.04e19
+                    self.Nv = 6.0e18
+                    self.material = "Germanium"
+                    break
+
+                case "3":
+                    self.Ni = 2.1e6
+                    self.Eg = 1.43
+                    self.Nc = 4.7e17
+                    self.Nv = 7.0e18
+                    self.material = "GaAs"
+                    break
+
+                case "4":
+                    self.Ni = 1.3e7
+                    self.Eg = 1.34
+                    self.Nc = 5.7e19
+                    self.Nv = 1.04e19
+                    self.material = "InP"
+                    break
+
+                case "0":
+                    self.material = "other"
+                    break
+
+                case _:
+                    print("invalid option\n")
+
+    def _inputs(self) -> None:
+        super()._inputs()
+        if self.type == "Ei = (Ec + Ev) / 2 + (Kb * T / 2) * ln(Nv / Nc)":
+            if self.material != "other":
+                return
+            self.Ei = get_float_input("Enter Ei (or press enter for 0): ")
+            self.Eg = get_float_input("Enter Eg (or press enter for 0): ")
+            if self.Eg != 0:
+                while true:
+            			self.Ec = get_float_input("Enter Ec (or press enter for 0): ")
+            			self.Ev = get_float_input("Enter Ev (or press enter for 0): ")
+                		self.Eg = self.Ec - self.Ev
+                		if self.Eg > 0 or (self.Ec = 0 and self.Ev = 0):
+                        break
+                    else:
+                        print("Ec must be greater than Ev and Eg must not be 0")
+                        print(f"current values: Eg = {self.Eg}, Ec = {self.Ec}, Ev = {self.Ev}")
+            self.T = get_float_input("Enter T (or press enter for 0): ")
+            self.Nv = get_float_input("Enter Nv: (or press enter for 0)",)
+            self.Nc = get_float_input("Enter Nc (or press enter for 0): ")
+        elif self.type == "EF = Ei + (Kb * T) * ln((n or p) / Ni)":
+            self.EF = get_float_input("Enter EF (or press enter for 0): ")
+            self.Ei = get_float_input("Enter Ei (or press enter for 0): ")
+            self.T = get_float_input("Enter T (or press enter for 0): ")
+            self.Ni = get_float_input("Enter Ni: (or press enter for 0)")
+            while true:
+            		choose_p_or_n = input("input 1 for p or input 2 for n").strip()
+                	match choose_p_or_n:      
+                		case "1": 
+            				self.p = get_float_input("Enter p (or press Enter for 0): ")
+                    		self.material_type = "P-type"
+                    		break
+					case "2":
+                    		self.n = get_float_input("Enter N (or press Enter for 0): ")
+                    		self.material_type = "N-type"
+                    		break
+            			case _:
+                    		print("invalid option")
+        	else: #EF = (Ev or EC) + (Kb * T) * ln((Nv for Ev or Nc for Ec) / Ni)
+            self.EF = get_float_input("Enter EF (or press enter for 0): ")
+            self.T = get_float_input("Enter T (or press enter for 0): ")
+            self.Ni = get_float_input("Enter Ni: (or press enter for 0)")
+            while true:
+            		choose_Ev_or_Ec = input("input 1 for Ec and Nc or input 2 for Ev and Nv").strip()
+				match choose_Ev_or_Ec:      
+                		case "1":
+						self.Ec = get_float_input("Enter Ec (or press Enter for 0): ")
+						self.Nc = get_float_input("Enter Nc (or press Enter for 0): ")
+						self.material_type = "P-type"
+                    		break
+                		case "2":
+                    		self.Ev = get_float_input("Enter Ev (or press Enter for 0): ")
+                        	self.Nv = get_float_input("Enter Nv (or press Enter for 0): ")
+                    		self.material_type = "N-type"
+                    		break
+            			case _:
+                    		print("invalid option")
+
+    def _chk_for_var(self):
+        if self.type == "Ei = (Ec + Ev) / 2 + (Kb * T / 2) * ln(Nv / Nc)":
+            if self.material != "other":
+                self.option = 1
+            select_var = {1: self.Ei, 2: self.Eg, 3: self.T, 4: self.Nv, 5: self.Nc}
+            zero_options = [key for key, val in select_var.items() if val == 0.0]
+            if len(zero_options) == 1:
+            		self.option = zero_options[0]
+        		elif len(zero_options) > 1:
+            		print("Only one variable can be 0")
+            		self._process()
+        		else:
+            		print("At least one variable must be 0")
+            		self._process()
+        elif self.type == "EF = Ei + (Kb * T) * ln((n or p) / Ni)":
+            select_var = {}
+            if self.material_type == "P_type":
+                select_var = {1: self.EF, 2: self.Ei, 3: self.T, 5: self.p, 4: self.Ni}
+            else: 
+            		select_var = {1: self.EF, 2: self.Ei, 3: self.T, 6: self.n, 4: self.Ni}
+
+            zero_options = [key for key, val in select_var.items() if val == 0.0]
+
+            if len(zero_options) == 1:
+            		self.option = zero_options[0]
+        		elif len(zero_options) > 1:
+            		print("Only one variable can be 0")
+            		self._process()
+        		else:
+            		print("At least one variable must be 0")
+            		self._process()
+        else: #EF = (Ev or EC) + (Kb * T) * ln((Nv for Ev or Nc for Ec) / Ni)
+        		select_var = {}
+            if self.material_type == "P_type":
+                select_var = {1: self.EF, 4: self.Ec, 2: self.T, 5: self.Nc, 3: self.Ni}
+            else: 
+            		select_var = {1: self.EF, 6: self.Ev, 2: self.T, 7: self.Nv, 3: self.Ni}
+
+            zero_options = [key for key, val in select_var.items() if val == 0.0]
+
+            if len(zero_options) == 1:
+            		self.option = zero_options[0]
+        		elif len(zero_options) > 1:
+            		print("Only one variable can be 0")
+            		self._process()
+        		else:
+            		print("At least one variable must be 0")
+            		self._process()
+        
+
+    def _calculate(self):
+        super()._calculate()
+
+        if self.type == "Ei = (Ec + Ev) / 2 + (Kb * T / 2) * ln(Nv / Nc)":
+        		match self.option:
+            		case 1:  # Solve for Ei
+                		self.solve_for = "Solve for Ei"
+                    self.Ei = float((self.Eg / 2) + (Kb * self.T / 2) * np.log((self.Nv / Self.Nc)))
+                		self.result = self.Ei
+
+            		case 2:  # Solve for Eg
+                		self.solve_for = "Solve for Eg with Ei"
+                		self.Eg = float((self.Ei - (Kb * self.T / 2) * np.log((self.Nv / Self.Nc)) * 2))
+                		self.result = self.Eg
+
+            		case 3:  # Solve for T
+                		self.solve_for = "Solve for T"
+                		self.T = float((self.Ei / np.log((self.Nv / Self.Nc)) + (self.Eg / 2)) *2 / Kb)
+                		self.result = self.T
+
+            		case 4:  # Solve for Nv
+                		self.solve_for = "Solve for Nv"
+                        # Ei 
+                		self.Nv = float((self.Ei / np.log((self.Nv / Self.Nc)) + (self.Eg / 2)) *2 / Kb)
+                		self.result = self.T
+                            
+        elif self.type == "EF = Ei + (Kb * T) * ln((n or p) / Ni)":
+        		match self.option:
+            		case 1:  # Solve for ni
+                		self.solve_for = "Solve for ni"
+                		self.Ni = float(np.sqrt(self.p * self.n))
+                		self.result = self.Ni
+
+            		case 2:  # Solve for n
+                		self.solve_for = "Solve for n"
+                		self.n = float(self.Ni**2 / self.p)
+                		self.result = self.n
+
+            		case 3:  # Solve for p
+                		self.solve_for = "Solve for p"
+                		self.p = float(self.Ni**2 / self.n)
+                		self.result = self.p
+
+            		case 4:  # Solve for n and p
+                		self.solve_for = "Solve for n and p"
+                		net_doping = self.Nd - self.Na
+                		if net_doping >= 0:
+                  		  if net_doping == 0:
+                    		    self.material_type = "Intrinsic"
+                   		 else:
+                     	   	self.material_type = "N-type"
+                    		self.n = float(net_doping / 2 + np.sqrt((net_doping / 2)**2 + self.Ni**2))
+                    		self.p = float(self.Ni**2 / self.n)
+                		else:
+                    		self.material_type = "P-type"
+                    		self.p = float(-net_doping / 2 + np.sqrt((-net_doping / 2)**2 + self.Ni**2))
+                    		self.n = float(self.Ni**2 / self.p)
+        else:
+        		match self.option:
+            		case 1:  # Solve for ni
+                		self.solve_for = "Solve for ni"
+                		self.Ni = float(np.sqrt(self.p * self.n))
+                		self.result = self.Ni
+
+            		case 2:  # Solve for n
+                		self.solve_for = "Solve for n"
+                		self.n = float(self.Ni**2 / self.p)
+                		self.result = self.n
+
+            		case 3:  # Solve for p
+                		self.solve_for = "Solve for p"
+                		self.p = float(self.Ni**2 / self.n)
+                		self.result = self.p
+
+            		case 4:  # Solve for n and p
+                		self.solve_for = "Solve for n and p"
+                		net_doping = self.Nd - self.Na
+                		if net_doping >= 0:
+                  		  if net_doping == 0:
+                    		    self.material_type = "Intrinsic"
+                   		 else:
+                     	   	self.material_type = "N-type"
+                    		self.n = float(net_doping / 2 + np.sqrt((net_doping / 2)**2 + self.Ni**2))
+                    		self.p = float(self.Ni**2 / self.n)
+                		else:
+                    		self.material_type = "P-type"
+                    		self.p = float(-net_doping / 2 + np.sqrt((-net_doping / 2)**2 + self.Ni**2))
+                    		self.n = float(self.Ni**2 / self.p)
+            
+
+
+    def _report(self):
+        format_result: str = ""
+        super()._report()
+        if self.material == "other" and self.Ni == 1.5e10:
+            self.material = "detected as: Silicon"
+        elif self.material == "other" and self.Ni == 2.4e13:
+            self.material = "detected as: Germanium"
+        elif self.material == "other" and self.Ni == 2.1e6:
+            self.material = "detected as: GaAs"
+        elif self.material == "other" and self.Ni == 1.3e7:
+            self.material = "detected as: InP"
+
+        if self.option == 4:
+            print(f"Using {self.type}")
+            print(f"{self.solve_for} = \n")
+            self.result = self.n
+            format_result = f"{self.result:.3e} cm^(-3) electrons (n)"
+            print(format_result)
+            self.result = self.p
+            format_result = f"{self.result:.3e} cm^(-3) holes (p)"
+            print(format_result)
+            print(f"""
+                Material type: {self.material_type}
+                Values:
+                   Ni (Intrinsic carrier concentration): {self.Ni:.3e} cm^(-3)
+                   Na (Acceptor doping concentration): {self.Na:.3e} cm^(-3)
+                   Nd (Donor doping concentration): {self.Nd:.3e} cm^(-3)
+                   p (Holes): {self.p:.3e} cm^(-3)
+                   n (Electrons): {self.n:.3e} cm^(-3)""")
+        else:
+            format_result = f"{self.result:.3e} cm^(-3)"
+            print(f"""
+                Using {self.type}
+                {self.solve_for} = {format_result}
+                Material type: {self.material_type}
+                Values:
+                   Ni (Intrinsic carrier concentration): {self.Ni:.3e} cm^(-3)
+                   p (Holes): {self.p:.3e} cm^(-3)
+                   n (Electrons): {self.n:.3e} cm^(-3)""")
+        press_enter_to_continue()
+
+    def _redo(self):
+        super()._redo()
+        if self.redo_var == "1":
+            return
+        elif self.redo_var == "2":
+            if self.type == "nᵢ^2 = (n * p) and  P + Nd = n + Na":
+                print(f"""Current values:
+                    Ni: {self.Ni:.3e}
+                    Na: {self.Na:.3e}
+                    Nd: {self.Nd:.3e}
+                    p: {self.p:.3e}
+                    n: {self.n:.3e}""")
+                press_enter_to_continue()
+                while True:
+                    var_change = input("""
+                        Input for variable to change:
+                            1.- Ni
+                            2.- Na
+                            3.- Nd
+                            0.- Exit
+                            """).strip()
+                    match var_change:
+                        case "1":
+                            self.Ni = get_float_input("Enter Ni: ", allow_zero=False)
+                            break
+                        case "2":
+                            self.Na = get_float_input("Enter Na: ", allow_zero=False)
+                            break
+                        case "3":
+                            self.Nd = get_float_input("Enter Nd: ", allow_zero=False)
+                            break
+                        case "0":
+                                self.redo_var = ""
+                                return
+                        case _:
+                            print("Invalid input")
+
+                    print(f"""New values:
+                        Ni: {self.Ni:.3e}
+                        Na: {self.Na:.3e}
+                        Nd: {self.Nd:.3e}
+                        p: {self.p:.3e}
+                        n: {self.n:.3e}""")
+                    press_enter_to_continue()
+            else:
+                print(f"""Current values:
+                    Ni: {self.Ni:.3e}
+                    p: {self.p:.3e}
+                    n: {self.n:.3e}""")
+                press_enter_to_continue()
+                while True:
+                    var_change = input("""
+                        Input for variable to change:
+                            1.- Ni
+                            2.- n
+                            3.- p
+                            0.- Exit
+                            """).strip()
+                    match var_change:
+                        case "1":
+                            self.Ni = get_float_input("Enter Ni (or press Enter for 0): ")
+                            break
+                        case "2":
+                            self.n = get_float_input("Enter n (or press Enter for 0): ")
+                            break
+                        case "3":
+                            self.p = get_float_input("Enter p (or press Enter for 0): ")
+                            break
+                        case "0":
+                            self.redo_var = ""
+                            return
+                        case _:
+                            print("Invalid input")
+
+                while True:
+                    var_recalc = input("""
+                        Input for variable to calculate:
+                            1.- Ni
+                            2.- n
+                            3.- p
+                            0.- Exit
+                            """).strip()
+                    if var_change == var_recalc:
+                        print("cannot change and recalculate the same variable (results would not change)")
+                        continue
+                    match var_recalc:
+                        case "1":
+                            self.Ni = 0.0
+                            break
+                        case "2":
+                            self.n = 0.0
+                            break
+                        case "3":
+                            self.p = 0.0
+                            break
+                        case "0":
+                            self.redo_var = ""
+                            return
+                        case _:
+                            print("Invalid input")
+
+                print(f"""New values:
+                    Ni: {self.Ni:.3e}
+                    p: {self.p:.3e}
+                    n: {self.n:.3e}""")
+                press_enter_to_continue()
+        else:
+            return
