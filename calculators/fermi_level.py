@@ -8,7 +8,7 @@ Kb: float = 8.617e-5
 class fermi_level_calculator(Calculator):
     def __init__(self) -> None:
         super().__init__()
-        self.type = "nᵢ^2 = (n * p) and  P + Nd = n + Na"
+        self.type = "Fermi"
         self.material_type = ""
         self.material: str = "other"
         self.Ei: float = 0.0
@@ -29,8 +29,8 @@ class fermi_level_calculator(Calculator):
                 Ei (Intrinsic Fermi Energy level) as format 1.123 in unit eV
             		EF (Fermi Energy level) as format 1.123 in unit eV
             		Ec (Conduction Band edge energy) as format 1.123 in unit eV
-            		Ev (Valence Band edge energy) as format 1.123 in unit eV or keep as 0 for convention (then Ec = Eg )
-            		Eg (Bandgap energy) as format 1.123 in unit eV == Ec - Ev
+            		Ev (Valence Band edge energy) as format 1.123 in unit eV
+            		Eg (Bandgap energy) as format 1.123 in unit eV (Eg == Ec - Ev)
             		Nc (Conduction Band efective density of states) as format 1.0e10 in unit cm^(-3)
             		Nv (Valence Band efective density of states) as format 1.0e10 in unit cm^(-3)
             		Ni (Intrinsic carrier concentration) as format 1.0e10 in unit cm^(-3)
@@ -43,13 +43,11 @@ class fermi_level_calculator(Calculator):
             form = input("""
                 Select formula:
                 Enter 1 for Intrinsic Fermi Level
-                Ei = (Ec + Ev) / 2 + (Kb * T / 2) * ln(Nv / Nc):
+                Ei = (Eg / 2) 2 + (Kb * T / 2) * ln(Nv / Nc):
                     Input all but one (wich will be calculated):
                     		Ei (Intrinsic Fermi Energy level)
                         Eg (Bandgap energy) == Ec - Ev (only input Ec and Ev if Eg is not known)
-                    		Ec (Conduction Band edge energy) 
-                    		Ev (Valence Band edge energy) (leave Eg, Ec, Ev as 0 if you want to calculate Eg)
-                        	T (Absolute temperature)
+                    		T (Absolute temperature)
                         	Nv (Valence Band efective density of states)
                         	Nc (Conduction Band efective density of states)
                         
@@ -63,7 +61,7 @@ class fermi_level_calculator(Calculator):
                         	p (Hole carrier concentration)
                         	Ni (Intrinsic carrier concentration)
                 Enter 3 for Extrinsic Fermi level Relative to Band edges 
-                EF = (Ev or EC) + (Kb * T) * ln((Nv for Ev or Nc for Ec) / Ni):
+                EF = EF = (Ev or EC) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / (p for Ev and n for Ec)):
                     Input all but one (wich will be calculated):
                         	Ec (Conduction Band edge energy)
                         	Ev (Fermi Energy level)	
@@ -73,13 +71,13 @@ class fermi_level_calculator(Calculator):
                         	Ni (Intrinsic carrier concentration)
                         """).strip()
             if form == "1":
-                self.type = "Ei = (Ec + Ev) / 2 + (Kb * T / 2) * ln(Nv / Nc)"
+                self.type = "Ei = (Eg / 2 + (Kb * T / 2) * ln(Nv / Nc)"
                 break
             elif form == "2":
-                self.type = "EF = Ei + (Kb * T) * ln((n or p) / Ni)"
+                self.type = "EF = Ei +- (Kb * T) * ln((n or p) / Ni)"
                 break
             elif form == "3":
-                self.type = "EF = (Ev or EC) + (Kb * T) * ln((Nv for Ev or Nc for Ec) / Ni)"
+                self.type = "EF = (Ev or EC) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / (p for Ev and n for Ec))"
                 break
             else:
                 print("Invalid input")
@@ -95,7 +93,7 @@ class fermi_level_calculator(Calculator):
 
     def _database(self) -> None:
         super()._database()
-        if self.type != "Ei = (Ec + Ev) / 2 + (Kb * T / 2) * ln(Nv / Nc)":
+        if self.type != "Ei = (Eg / 2) + (Kb * T / 2) * ln(Nv / Nc)":
             return
         while True:
             print("""if you select a material only Ei can be calculated
@@ -148,25 +146,15 @@ class fermi_level_calculator(Calculator):
 
     def _inputs(self) -> None:
         super()._inputs()
-        if self.type == "Ei = (Ec + Ev) / 2 + (Kb * T / 2) * ln(Nv / Nc)":
+        if self.type == "Ei = (Eg / 2) + (Kb * T / 2) * ln(Nv / Nc)":
             if self.material != "other":
                 return
             self.Ei = get_float_input("Enter Ei (or press enter for 0): ")
             self.Eg = get_float_input("Enter Eg (or press enter for 0): ")
-            if self.Eg != 0:
-                while true:
-            			self.Ec = get_float_input("Enter Ec (or press enter for 0): ")
-            			self.Ev = get_float_input("Enter Ev (or press enter for 0): ")
-                		self.Eg = self.Ec - self.Ev
-                		if self.Eg > 0 or (self.Ec = 0 and self.Ev = 0):
-                        break
-                    else:
-                        print("Ec must be greater than Ev and Eg must not be 0")
-                        print(f"current values: Eg = {self.Eg}, Ec = {self.Ec}, Ev = {self.Ev}")
             self.T = get_float_input("Enter T (or press enter for 0): ")
             self.Nv = get_float_input("Enter Nv: (or press enter for 0)",)
             self.Nc = get_float_input("Enter Nc (or press enter for 0): ")
-        elif self.type == "EF = Ei + (Kb * T) * ln((n or p) / Ni)":
+        elif self.type == "EF = Ei +- (Kb * T) * ln((n or p) / Ni)":
             self.EF = get_float_input("Enter EF (or press enter for 0): ")
             self.Ei = get_float_input("Enter Ei (or press enter for 0): ")
             self.T = get_float_input("Enter T (or press enter for 0): ")
@@ -184,7 +172,7 @@ class fermi_level_calculator(Calculator):
                     		break
             			case _:
                     		print("invalid option")
-        	else: #EF = (Ev or EC) + (Kb * T) * ln((Nv for Ev or Nc for Ec) / Ni)
+        	else: #EF = (Ev or EC) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / (p for Ev and n for Ec))
             self.EF = get_float_input("Enter EF (or press enter for 0): ")
             self.T = get_float_input("Enter T (or press enter for 0): ")
             self.Ni = get_float_input("Enter Ni: (or press enter for 0)")
@@ -194,18 +182,20 @@ class fermi_level_calculator(Calculator):
                 		case "1":
 						self.Ec = get_float_input("Enter Ec (or press Enter for 0): ")
 						self.Nc = get_float_input("Enter Nc (or press Enter for 0): ")
-						self.material_type = "P-type"
+                        self.n = get_float_input("Enter n (or press enter for 0): ")
+						self.material_type = "N-type"
                     		break
                 		case "2":
                     		self.Ev = get_float_input("Enter Ev (or press Enter for 0): ")
                         	self.Nv = get_float_input("Enter Nv (or press Enter for 0): ")
-                    		self.material_type = "N-type"
+                        	self.p = get_float_input("Enter p (or press enter for 0): ")
+                    		self.material_type = "P-type"
                     		break
             			case _:
                     		print("invalid option")
 
     def _chk_for_var(self):
-        if self.type == "Ei = (Ec + Ev) / 2 + (Kb * T / 2) * ln(Nv / Nc)":
+        if self.type == "Ei = (Eg / 2) + (Kb * T / 2) * ln(Nv / Nc)":
             if self.material != "other":
                 self.option = 1
             select_var = {1: self.Ei, 2: self.Eg, 3: self.T, 4: self.Nv, 5: self.Nc}
@@ -218,12 +208,12 @@ class fermi_level_calculator(Calculator):
         		else:
             		print("At least one variable must be 0")
             		self._process()
-        elif self.type == "EF = Ei + (Kb * T) * ln((n or p) / Ni)":
+        elif self.type == "EF = Ei +- (Kb * T) * ln((n or p) / Ni)":
             select_var = {}
-            if self.material_type == "P_type":
-                select_var = {1: self.EF, 2: self.Ei, 3: self.T, 5: self.p, 4: self.Ni}
+            if self.material_type == "P-type":
+                select_var = {1: self.EF, 2: self.Ei, 3: self.T, 4: self.p, 5: self.Ni}
             else: 
-            		select_var = {1: self.EF, 2: self.Ei, 3: self.T, 6: self.n, 4: self.Ni}
+            		select_var = {1: self.EF, 2: self.Ei, 3: self.T, 4: self.n, 5: self.Ni}
 
             zero_options = [key for key, val in select_var.items() if val == 0.0]
 
@@ -235,12 +225,12 @@ class fermi_level_calculator(Calculator):
         		else:
             		print("At least one variable must be 0")
             		self._process()
-        else: #EF = (Ev or EC) + (Kb * T) * ln((Nv for Ev or Nc for Ec) / Ni)
+        else: #EF = (Ev or EC) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / Ni)
         		select_var = {}
-            if self.material_type == "P_type":
-                select_var = {1: self.EF, 4: self.Ec, 2: self.T, 5: self.Nc, 3: self.Ni}
+            if self.material_type == "N-type":
+                select_var = {1: self.EF, 2: self.Ec, 3: self.T, 4: self.Nc, 5: self.n}
             else: 
-            		select_var = {1: self.EF, 6: self.Ev, 2: self.T, 7: self.Nv, 3: self.Ni}
+            		select_var = {1: self.EF, 2: self.Ev, 3: self.T, 4: self.Nv, 5: self.p}
 
             zero_options = [key for key, val in select_var.items() if val == 0.0]
 
@@ -257,91 +247,119 @@ class fermi_level_calculator(Calculator):
     def _calculate(self):
         super()._calculate()
 
-        if self.type == "Ei = (Ec + Ev) / 2 + (Kb * T / 2) * ln(Nv / Nc)":
+        if self.type == "Ei = (Eg / 2) + (Kb * T / 2) * ln(Nv / Nc)":
         		match self.option:
             		case 1:  # Solve for Ei
                 		self.solve_for = "Solve for Ei"
-                    self.Ei = float((self.Eg / 2) + (Kb * self.T / 2) * np.log((self.Nv / Self.Nc)))
+                    self.Ei = float((self.Eg / 2) + (Kb * self.T / 2) * np.log(self.Nv / Self.Nc))
                 		self.result = self.Ei
 
             		case 2:  # Solve for Eg
                 		self.solve_for = "Solve for Eg with Ei"
-                		self.Eg = float((self.Ei - (Kb * self.T / 2) * np.log((self.Nv / Self.Nc)) * 2))
+                		self.Eg = float(2 * (self.Ei - ((Kb * self.T / 2) * np.log(self.Nv / Self.Nc))))
                 		self.result = self.Eg
 
             		case 3:  # Solve for T
                 		self.solve_for = "Solve for T"
-                		self.T = float((self.Ei / np.log((self.Nv / Self.Nc)) + (self.Eg / 2)) *2 / Kb)
+                		self.T = float((self.Ei - (self.Eg / 2)) * (2 / (Kb * self.T * np.log(self.Nv / self.Nc))))
                 		self.result = self.T
 
             		case 4:  # Solve for Nv
-                		self.solve_for = "Solve for Nv"
-                        # Ei 
-                		self.Nv = float((self.Ei / np.log((self.Nv / Self.Nc)) + (self.Eg / 2)) *2 / Kb)
+                		self.solve_for = "Solve for Nv" 
+                		self.Nv = float(self.Nc * np.exp((self.Ei - (self.Eg / 2)) * 2 * (Kb * t)))
+                		self.result = self.Nv
+                        
+                case 5:  # Solve for Nc
+                		self.solve_for = "Solve for Nc"
+                		self.Nc= float(self.Nv / np.exp((self.Ei - (self.Eg / 2)) * 2 * (Kb * t)))
+                		self.result = self.Nc
+                            
+        elif self.type == "EF = Ei +- (Kb * T) * ln((n or p) / Ni)":
+        		match self.option:
+            		case 1:  # Solve for EF
+                		self.solve_for = "Solve for EF"
+                    	if self.material_type == "N-type"  
+                			self.EF = float(self.Ei + (Kb * self.T) * np.log(self.n / self.Ni))
+                    else:
+                        	self.EF = float(self.Ei - (Kb * self.T) * np.log(self.p / self.Ni))
+                		self.result = self.EF
+
+            		case 2:  # Solve for T
+                		self.solve_for = "Solve for Ei"
+                		if self.material_type == "N-type"  
+                			self.Ei = float(self.EF - (Kb * self.T) * np.log(self.n / self.Ni))
+                    else:
+                        self.Ei = float(self.EF + (Kb * self.T) * np.log(self.p / self.Ni))
+                		self.result = self.Ei
+
+            		case 3:  # Solve for T
+                    self.solve_for = "Solve for T"
+                		if self.material_type == "N-type"  
+                			self.T = float((self.EF - self.Ei) / (Kb * np.log(self.n / self.Ni)))
+                    else:
+                        	self.T = float((self.EF + self.Ei) / (Kb * np.log(self.p / self.Ni)))
+                		self.result = self.T
+
+            		case 4:  # Solve for n or p
+                		self.solve_for = "Solve for n or p"
+                		if self.material_type == "N-type"  
+                			self.n = float(self.Ni * np.exp((self.EF - self.Ei) / (Kb * self.T)))
+                        	self.result = self.n
+                    else:
+                        	self.p = float(self.Ni * np.exp((self.EF + self.Ei) / (Kb * self.T)))
+                			self.result = self.p
+                            
+                	case 5:  # Solve for Ni
+                		self.solve_for = "Solve for n or p"
+                		if self.material_type == "N-type"  
+                			self.Ni = float(self.n / np.exp((self.EF - self.Ei) / (Kb * self.T)))
+                    else:
+                        	self.Ni = float(self.p / np.exp((self.EF + self.Ei) / (Kb * self.T)))
+                		self.result = self.Ni
+        else: #EF = (Ev or EC) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / Ni)
+        		match self.option:
+            		case 1:  # Solve for EF
+                		self.solve_for = "Solve for EF"
+                    	if self.material_type == "N-type"  
+                			self.EF = float(self.Ec - (Kb * self.T) * np.log(self.Nc / self.n))
+                    else:
+                        	self.EF = float(self.Ev + (Kb * self.T) * np.log(self.Nv / self.p))
+                		self.result = self.EF
+
+            		case 2:  # Solve for Ec or Ev
+                		self.solve_for = "Solve for Ec or Ev"
+                		if self.material_type == "N-type"  
+                			self.Ec = float(self.EF + (Kb * self.T) * np.log(self.Nc / self.n))
+                        self.result = self.Ev
+                    else:
+                        	self.Ev = float(self.EF - (Kb * self.T) * np.log(self.Nv / self.p))
+                			self.result = self.Ev
+
+            		case 3:  # Solve for T
+                    self.solve_for = "Solve for T"
+                		if self.material_type == "N-type"  
+                			self.T = float((self.Ec - self.EF) / (Kb * np.log(self.Nc / self.n)))
+                    else:
+                        	self.T = float((self.EF - self.EV) / (Kb * np.log(self.Nv / self.p)))
                 		self.result = self.T
                             
-        elif self.type == "EF = Ei + (Kb * T) * ln((n or p) / Ni)":
-        		match self.option:
-            		case 1:  # Solve for ni
-                		self.solve_for = "Solve for ni"
-                		self.Ni = float(np.sqrt(self.p * self.n))
-                		self.result = self.Ni
-
-            		case 2:  # Solve for n
-                		self.solve_for = "Solve for n"
-                		self.n = float(self.Ni**2 / self.p)
-                		self.result = self.n
-
-            		case 3:  # Solve for p
-                		self.solve_for = "Solve for p"
-                		self.p = float(self.Ni**2 / self.n)
-                		self.result = self.p
-
-            		case 4:  # Solve for n and p
-                		self.solve_for = "Solve for n and p"
-                		net_doping = self.Nd - self.Na
-                		if net_doping >= 0:
-                  		  if net_doping == 0:
-                    		    self.material_type = "Intrinsic"
-                   		 else:
-                     	   	self.material_type = "N-type"
-                    		self.n = float(net_doping / 2 + np.sqrt((net_doping / 2)**2 + self.Ni**2))
-                    		self.p = float(self.Ni**2 / self.n)
-                		else:
-                    		self.material_type = "P-type"
-                    		self.p = float(-net_doping / 2 + np.sqrt((-net_doping / 2)**2 + self.Ni**2))
-                    		self.n = float(self.Ni**2 / self.p)
-        else:
-        		match self.option:
-            		case 1:  # Solve for ni
-                		self.solve_for = "Solve for ni"
-                		self.Ni = float(np.sqrt(self.p * self.n))
-                		self.result = self.Ni
-
-            		case 2:  # Solve for n
-                		self.solve_for = "Solve for n"
-                		self.n = float(self.Ni**2 / self.p)
-                		self.result = self.n
-
-            		case 3:  # Solve for p
-                		self.solve_for = "Solve for p"
-                		self.p = float(self.Ni**2 / self.n)
-                		self.result = self.p
-
-            		case 4:  # Solve for n and p
-                		self.solve_for = "Solve for n and p"
-                		net_doping = self.Nd - self.Na
-                		if net_doping >= 0:
-                  		  if net_doping == 0:
-                    		    self.material_type = "Intrinsic"
-                   		 else:
-                     	   	self.material_type = "N-type"
-                    		self.n = float(net_doping / 2 + np.sqrt((net_doping / 2)**2 + self.Ni**2))
-                    		self.p = float(self.Ni**2 / self.n)
-                		else:
-                    		self.material_type = "P-type"
-                    		self.p = float(-net_doping / 2 + np.sqrt((-net_doping / 2)**2 + self.Ni**2))
-                    		self.n = float(self.Ni**2 / self.p)
+                	case 4:  # Solve for Nc or Np
+                		self.solve_for = "Solve for n or p"
+                		if self.material_type == "N-type"  
+                			self.Nc = float(self.n * np.exp((self.Ec - self.EF) / (Kb * self.T)))
+                        	self.result = self.Nc
+                    else:
+                        	self.Nv = float(self.p * np.exp((self.EF - self.Ev) / (Kb * self.T)))
+                			self.result = self.Nv
+                            
+                case 5:  # Solve for n or p
+                		self.solve_for = "Solve for n or p"
+                		if self.material_type == "N-type"  
+                			self.n = float(self.Nc / np.exp((self.Ec - self.EF) / (Kb * self.T)))
+                        	self.result = self.n
+                    else:
+                        	self.p = float(self.NV / np.exp((self.EF - self.Ev) / (Kb * self.T)))
+                			self.result = self.p
             
 
 
