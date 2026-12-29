@@ -11,6 +11,7 @@ class fermi_level_calculator(Calculator):
         self.type = "Fermi"
         self.material_type = ""
         self.material: str = "other"
+        self.M_type: str = ""
         self.Ei: float = 0.0
         self.EF: float = 0.0
         self.Ev: float = 0.0
@@ -87,7 +88,7 @@ class fermi_level_calculator(Calculator):
             self._choose_form()
         print("selected: fermi_level_calculator")
         print(f"Formula {self.type}")
-        print("Stored materials only available for formula Ei = (Ec + Ev) / 2 + (Kb * T / 2) * ln(Nv / Nc)")
+        print("Stored materials only available for formula Ei = (Eg/ 2) + (Kb * T / 2) * ln(Nv / Nc)")
         press_enter_to_continue()
         super()._process()
 
@@ -96,7 +97,7 @@ class fermi_level_calculator(Calculator):
         if self.type != "Ei = (Eg / 2) + (Kb * T / 2) * ln(Nv / Nc)":
             return
         while True:
-            print("""if you select a material only Ei can be calculated
+            print("""if you select a material only Ei can be calculated at 300°K
             select material (only at 300k) and taking Ev = 0 eV as reference so Ec = Eg if not select 0:
             1.- Silicon (Si): ni = 1.5e10, Eg = 1.12 Ev, Nc = 2.8e19 cm^(-3), Nv = 1.04e19 cm^(-3)
             2.- Germanium (Ge): ni = 2.4e13, Eg = 0.66 Ev, Nc = 1.04e19 cm^(-3), Nv = 6.0e18 cm^(-3)
@@ -143,6 +144,8 @@ class fermi_level_calculator(Calculator):
 
                 case _:
                     print("invalid option\n")
+            if self.material != "other":
+                self.T = 300.0
 
     def _inputs(self) -> None:
         super()._inputs()
@@ -172,7 +175,7 @@ class fermi_level_calculator(Calculator):
                     		break
             			case _:
                     		print("invalid option")
-        	else: #EF = (Ev or EC) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / (p for Ev and n for Ec))
+        	else: #EF = (Ev or Ec) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / (p for Ev and n for Ec))
             self.EF = get_float_input("Enter EF (or press enter for 0): ")
             self.T = get_float_input("Enter T (or press enter for 0): ")
             self.Ni = get_float_input("Enter Ni: (or press enter for 0)")
@@ -225,7 +228,7 @@ class fermi_level_calculator(Calculator):
         		else:
             		print("At least one variable must be 0")
             		self._process()
-        else: #EF = (Ev or EC) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / Ni)
+        else: #EF = (Ev or Ec) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / (p for Ev and n for Ec))
         		select_var = {}
             if self.material_type == "N-type":
                 select_var = {1: self.EF, 2: self.Ec, 3: self.T, 4: self.Nc, 5: self.n}
@@ -277,15 +280,15 @@ class fermi_level_calculator(Calculator):
         elif self.type == "EF = Ei +- (Kb * T) * ln((n or p) / Ni)":
         		match self.option:
             		case 1:  # Solve for EF
-                		self.solve_for = "Solve for EF"
+                		self.solve_for = "Solve for EF with Ei"
                     	if self.material_type == "N-type"  
                 			self.EF = float(self.Ei + (Kb * self.T) * np.log(self.n / self.Ni))
                     else:
                         	self.EF = float(self.Ei - (Kb * self.T) * np.log(self.p / self.Ni))
                 		self.result = self.EF
 
-            		case 2:  # Solve for T
-                		self.solve_for = "Solve for Ei"
+            		case 2:  # Solve for Ei
+                		self.solve_for = "Solve for Ei with EF"
                 		if self.material_type == "N-type"  
                 			self.Ei = float(self.EF - (Kb * self.T) * np.log(self.n / self.Ni))
                     else:
@@ -316,10 +319,10 @@ class fermi_level_calculator(Calculator):
                     else:
                         	self.Ni = float(self.p / np.exp((self.EF + self.Ei) / (Kb * self.T)))
                 		self.result = self.Ni
-        else: #EF = (Ev or EC) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / Ni)
+        else: #EF = (Ev or Ec) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / (p for Ev and n for Ec))
         		match self.option:
             		case 1:  # Solve for EF
-                		self.solve_for = "Solve for EF"
+                		self.solve_for = "Solve for EF with Ev or Ec"
                     	if self.material_type == "N-type"  
                 			self.EF = float(self.Ec - (Kb * self.T) * np.log(self.Nc / self.n))
                     else:
@@ -344,7 +347,7 @@ class fermi_level_calculator(Calculator):
                 		self.result = self.T
                             
                 	case 4:  # Solve for Nc or Np
-                		self.solve_for = "Solve for n or p"
+                		self.solve_for = "Solve for Nc or Np"
                 		if self.material_type == "N-type"  
                 			self.Nc = float(self.n * np.exp((self.Ec - self.EF) / (Kb * self.T)))
                         	self.result = self.Nc
@@ -366,42 +369,82 @@ class fermi_level_calculator(Calculator):
     def _report(self):
         format_result: str = ""
         super()._report()
-        if self.material == "other" and self.Ni == 1.5e10:
-            self.material = "detected as: Silicon"
-        elif self.material == "other" and self.Ni == 2.4e13:
-            self.material = "detected as: Germanium"
-        elif self.material == "other" and self.Ni == 2.1e6:
-            self.material = "detected as: GaAs"
-        elif self.material == "other" and self.Ni == 1.3e7:
-            self.material = "detected as: InP"
+    	
+        if self.option == 1 or self.option == 2:  
+            		format_result = f"{round(float(self.result), 3)} eV"
+            elif self.option == 3:
+                	format_result = f"{round(float(self.result), 3)} K"
+            else:
+                format_result = f"{self.result:.3e} cm^(-3) concentration"
 
-        if self.option == 4:
-            print(f"Using {self.type}")
-            print(f"{self.solve_for} = \n")
-            self.result = self.n
-            format_result = f"{self.result:.3e} cm^(-3) electrons (n)"
-            print(format_result)
-            self.result = self.p
-            format_result = f"{self.result:.3e} cm^(-3) holes (p)"
-            print(format_result)
+        if self.type == "Ei = (Eg / 2) + (Kb * T / 2) * ln(Nv / Nc)":
             print(f"""
-                Material type: {self.material_type}
-                Values:
-                   Ni (Intrinsic carrier concentration): {self.Ni:.3e} cm^(-3)
-                   Na (Acceptor doping concentration): {self.Na:.3e} cm^(-3)
-                   Nd (Donor doping concentration): {self.Nd:.3e} cm^(-3)
-                   p (Holes): {self.p:.3e} cm^(-3)
-                   n (Electrons): {self.n:.3e} cm^(-3)""")
-        else:
-            format_result = f"{self.result:.3e} cm^(-3)"
+            		Using {self.type}
+                Solving for = {self.solve_for}
+                	Values:
+                   Ei (Intrinsic Fermi Energy level): {round(float(self.Ei), 3)} eV
+                   Eg (Bandgap energy): {round(float(self.Eg), 3)} eV
+                   T  (Absolute temperature): {round(float(self.T), 3)} °K
+                   Nc (Conduction Band efective density of states): {self.Nc:.3e} cm^(-3)
+                   Nv (Valence Band efective density of states): {self.Nv:.3e} cm^(-3)""")
+        elif self.type == "EF = Ei +- (Kb * T) * ln((n or p) / Ni)":
+            if self.EF > self.Ei or (self.EF - self.Ei) > 0:
+                self.M_type = "N-type"
+            elif self.EF < self.Ei or (self.EF - self.Ei) < 0:
+                self.M_type = "P-type"
+            else:
+                self.M_type = "Intrinsic"
+                
+            if self.material_type == "N-type":
+                print(f"""
+                		Using {self.type}
+                    Solving for = {self.solve_for}
+                    	Values:
+                       EF (Intrinsic Fermi Energy level): {round(float(self.EF), 3)} eV
+                       Ei (Bandgap energy): {round(float(self.Ei), 3)} eV
+                       T  (Absolute temperature): {round(float(self.T), 3)} °K
+                       n  (Electron carrier concentration): {self.n:.3e} cm^(-3)
+                       Ni (Intrinsic carrier concentration): {self.Ni:.3e} cm^(-3)
+                       Material type: {self.M_type}""")
+            else:
             print(f"""
-                Using {self.type}
-                {self.solve_for} = {format_result}
-                Material type: {self.material_type}
-                Values:
-                   Ni (Intrinsic carrier concentration): {self.Ni:.3e} cm^(-3)
-                   p (Holes): {self.p:.3e} cm^(-3)
-                   n (Electrons): {self.n:.3e} cm^(-3)""")
+                		Using {self.type}
+                    Solving for = {self.solve_for}
+                    	Values:
+                       EF (Fermi Energy level): {round(float(self.Ei), 3)} eV
+                       Ei (Intrinsic Fermi Energy level):: {round(float(self.Eg), 3)} eV
+                       T  (Donor doping concentration): {round(float(self.T), 3)} °K
+                       p  (Hole carrier concentration): {self.Nc:.3e} cm^(-3)
+                       Ni (Intrinsic carrier concentration): {self.Ni:.3e} cm^(-3)
+                       Material type: {self.M_type}""")
+        else: #EF = (Ev or Ec) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / (p for Ev and n for Ec))
+            if self.EF >= self.Ec or self.EF <= self.Ev:
+                print("""
+                Degenerate Semiconductor Warning:
+                The Bolzmann approximation breaks down due to an degenerately doping
+                Result may not be accurate due to requirement of Fermi-Dirac integrals
+                """)
+                
+            if self.material_type == "N-type":
+                print(f"""
+                		Using {self.type}
+                    Solving for = {self.solve_for}
+                    	Values:
+                       EF (Intrinsic Fermi Energy level): {round(float(self.EF), 3)} eV
+                       Ec (Conduction Band edge energy): {round(float(self.Ei), 3)} eV
+                       T  (Absolute temperature): {round(float(self.T), 3)} °K
+                       n  (Electron carrier concentration): {self.n:.3e} cm^(-3)
+                       Nc (Conduction Band efective density of states): {self.Ni:.3e} cm^(-3)""")
+            else:
+            print(f"""
+                		Using {self.type}
+                    Solving for = {self.solve_for}
+                    	Values:
+                       EF (Fermi Energy level): {round(float(self.Ei), 3)} eV
+                       Ev (Valence Band edge energy): {round(float(self.Eg), 3)} eV
+                       T  (Donor doping concentration): {round(float(self.T), 3)} °K
+                       p  (Hole carrier concentration): {self.Nc:.3e} cm^(-3)
+                       Nv (Valence Band efective density of states): {self.Ni:.3e} cm^(-3)""")
         press_enter_to_continue()
 
     def _redo(self):
