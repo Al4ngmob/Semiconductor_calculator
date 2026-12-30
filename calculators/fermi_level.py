@@ -62,7 +62,7 @@ class fermi_level_calculator(Calculator):
                         	p (Hole carrier concentration)
                         	Ni (Intrinsic carrier concentration)
                 Enter 3 for Extrinsic Fermi level Relative to Band edges 
-                EF = EF = (Ev or EC) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / (p for Ev and n for Ec)):
+                EF = (Ev or EC) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / (p for Ev and n for Ec)):
                     Input all but one (wich will be calculated):
                         	Ec (Conduction Band edge energy)
                         	Ev (Fermi Energy level)	

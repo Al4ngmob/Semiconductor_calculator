@@ -1,4 +1,4 @@
-from calculators import Ni_temp_dependant, major_minor_calculator
+from calculators import Ni_temp_dependant, major_minor_calculator, fermi_level_calculator
 
 
 def chk_for_yn_answer() -> bool:
@@ -21,6 +21,9 @@ def select():
         Select a calculator:
         1.- Majority and minority calculator (nᵢ^2 = (n * p) and P + Nd = n + Na)
         2.- Ni_temp_dependant (nᵢ = √(Nc·Nv) · exp(-Eg / (2·kB·T)))
+        3.- Fermi level calculator (Ei = (Eg / 2) 2 + (Kb * T / 2) * ln(Nv / Nc),
+        		EF = Ei + (Kb * T) * ln((n or p) / Ni)
+            EF = (Ev or EC) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / (p for Ev and n for Ec))) 
         0.- Exit
         """)
     option = input("Input as number: ").strip()
@@ -29,6 +32,8 @@ def select():
             calc = major_minor_calculator()
         case "2":
             calc = Ni_temp_dependant()
+        case"3":
+        		calc = fermi_level_calculator()
         case "0":
             return 0
         case _:
