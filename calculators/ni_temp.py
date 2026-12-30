@@ -215,7 +215,8 @@ class Ni_temp_dependant(Calculator):
                     case _:
                         print("Invalid input")
 
-            var_recalc = input("""
+            while True:
+                var_recalc = input("""
                 Input for variable to calculate:
                     1.- Ni
                     2.- Eg
@@ -224,7 +225,7 @@ class Ni_temp_dependant(Calculator):
                     5.- Nv
                     6.- Exit
                     """).strip()
-            while True:
+                    
                 if var_change == var_recalc:
                     print("cannot change and recalculate the same variable (results would not change)")
                     continue

@@ -162,38 +162,38 @@ class fermi_level_calculator(Calculator):
             self.Ei = get_float_input("Enter Ei (or press enter for 0): ")
             self.T = get_float_input("Enter T (or press enter for 0): ")
             self.Ni = get_float_input("Enter Ni: (or press enter for 0)")
-            while true:
+            while True:
             		choose_p_or_n = input("input 1 for p or input 2 for n").strip()
-                	match choose_p_or_n:      
-                		case "1": 
-            				self.p = get_float_input("Enter p (or press Enter for 0): ")
-                    		self.material_type = "P-type"
-                    		break
-					case "2":
-                    		self.n = get_float_input("Enter N (or press Enter for 0): ")
-                    		self.material_type = "N-type"
-                    		break
+            		match choose_p_or_n:      
+                		case "1":
+        					self.p = get_float_input("Enter p (or press Enter for 0): ")
+						self.material_type = "P-type"
+						break
+                		case "2":
+						self.n = get_float_input("Enter N (or press Enter for 0): ")
+						self.material_type = "N-type"
+						break
             			case _:
                     		print("invalid option")
         	else: #EF = (Ev or Ec) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / (p for Ev and n for Ec))
             self.EF = get_float_input("Enter EF (or press enter for 0): ")
             self.T = get_float_input("Enter T (or press enter for 0): ")
             self.Ni = get_float_input("Enter Ni: (or press enter for 0)")
-            while true:
+            while True:
             		choose_Ev_or_Ec = input("input 1 for Ec and Nc or input 2 for Ev and Nv").strip()
 				match choose_Ev_or_Ec:      
                 		case "1":
 						self.Ec = get_float_input("Enter Ec (or press Enter for 0): ")
 						self.Nc = get_float_input("Enter Nc (or press Enter for 0): ")
-                        self.n = get_float_input("Enter n (or press enter for 0): ")
+						self.n = get_float_input("Enter n (or press enter for 0): ")
 						self.material_type = "N-type"
-                    		break
+						break
                 		case "2":
-                    		self.Ev = get_float_input("Enter Ev (or press Enter for 0): ")
-                        	self.Nv = get_float_input("Enter Nv (or press Enter for 0): ")
-                        	self.p = get_float_input("Enter p (or press enter for 0): ")
-                    		self.material_type = "P-type"
-                    		break
+						self.Ev = get_float_input("Enter Ev (or press Enter for 0): ")
+						self.Nv = get_float_input("Enter Nv (or press Enter for 0): ")
+						self.p = get_float_input("Enter p (or press enter for 0): ")
+						self.material_type = "P-type"
+						break
             			case _:
                     		print("invalid option")
 
@@ -253,14 +253,14 @@ class fermi_level_calculator(Calculator):
         if self.type == "Ei = (Eg / 2) + (Kb * T / 2) * ln(Nv / Nc)":
         		match self.option:
             		case 1:  # Solve for Ei
-                		self.solve_for = "Solve for Ei"
-                    self.Ei = float((self.Eg / 2) + (Kb * self.T / 2) * np.log(self.Nv / Self.Nc))
-                		self.result = self.Ei
+					self.solve_for = "Solve for Ei"
+					self.Ei = float((self.Eg / 2) + (Kb * self.T / 2) * np.log(self.Nv / Self.Nc))
+					self.result = self.Ei
 
-            		case 2:  # Solve for Eg
-                		self.solve_for = "Solve for Eg with Ei"
-                		self.Eg = float(2 * (self.Ei - ((Kb * self.T / 2) * np.log(self.Nv / Self.Nc))))
-                		self.result = self.Eg
+				case 2:  # Solve for Eg
+					self.solve_for = "Solve for Eg with Ei"
+					self.Eg = float(2 * (self.Ei - ((Kb * self.T / 2) * np.log(self.Nv / Self.Nc))))
+					self.result = self.Eg
 
             		case 3:  # Solve for T
                 		self.solve_for = "Solve for T"
@@ -268,11 +268,11 @@ class fermi_level_calculator(Calculator):
                 		self.result = self.T
 
             		case 4:  # Solve for Nv
-                		self.solve_for = "Solve for Nv" 
-                		self.Nv = float(self.Nc * np.exp((self.Ei - (self.Eg / 2)) * 2 * (Kb * t)))
-                		self.result = self.Nv
+					self.solve_for = "Solve for Nv" 
+					self.Nv = float(self.Nc * np.exp((self.Ei - (self.Eg / 2)) * 2 * (Kb * t)))
+					self.result = self.Nv
                         
-                case 5:  # Solve for Nc
+                	case 5:  # Solve for Nc
                 		self.solve_for = "Solve for Nc"
                 		self.Nc= float(self.Nv / np.exp((self.Ei - (self.Eg / 2)) * 2 * (Kb * t)))
                 		self.result = self.Nc
@@ -280,92 +280,91 @@ class fermi_level_calculator(Calculator):
         elif self.type == "EF = Ei +- (Kb * T) * ln((n or p) / Ni)":
         		match self.option:
             		case 1:  # Solve for EF
-                		self.solve_for = "Solve for EF with Ei"
-                    	if self.material_type == "N-type"  
-                			self.EF = float(self.Ei + (Kb * self.T) * np.log(self.n / self.Ni))
-                    else:
-                        	self.EF = float(self.Ei - (Kb * self.T) * np.log(self.p / self.Ni))
-                		self.result = self.EF
+					self.solve_for = "Solve for EF with Ei"
+					if self.material_type == "N-type":
+						self.EF = float(self.Ei + (Kb * self.T) * np.log(self.n / self.Ni))
+					else:
+						self.EF = float(self.Ei - (Kb * self.T) * np.log(self.p / self.Ni))
+					self.result = self.EF
 
             		case 2:  # Solve for Ei
-                		self.solve_for = "Solve for Ei with EF"
-                		if self.material_type == "N-type"  
-                			self.Ei = float(self.EF - (Kb * self.T) * np.log(self.n / self.Ni))
-                    else:
-                        self.Ei = float(self.EF + (Kb * self.T) * np.log(self.p / self.Ni))
-                		self.result = self.Ei
+					self.solve_for = "Solve for Ei with EF"
+					if self.material_type == "N-type":
+						self.Ei = float(self.EF - (Kb * self.T) * np.log(self.n / self.Ni))
+					else:
+						self.Ei = float(self.EF + (Kb * self.T) * np.log(self.p / self.Ni))
+					self.result = self.Ei
 
             		case 3:  # Solve for T
-                    self.solve_for = "Solve for T"
-                		if self.material_type == "N-type"  
-                			self.T = float((self.EF - self.Ei) / (Kb * np.log(self.n / self.Ni)))
-                    else:
-                        	self.T = float((self.EF + self.Ei) / (Kb * np.log(self.p / self.Ni)))
-                		self.result = self.T
+					self.solve_for = "Solve for T"
+					if self.material_type == "N-type":
+						self.T = float((self.EF - self.Ei) / (Kb * np.log(self.n / self.Ni)))
+					else:
+						self.T = float((self.EF + self.Ei) / (Kb * np.log(self.p / self.Ni)))
+					self.result = self.T
 
             		case 4:  # Solve for n or p
-                		self.solve_for = "Solve for n or p"
-                		if self.material_type == "N-type"  
-                			self.n = float(self.Ni * np.exp((self.EF - self.Ei) / (Kb * self.T)))
-                        	self.result = self.n
-                    else:
-                        	self.p = float(self.Ni * np.exp((self.EF + self.Ei) / (Kb * self.T)))
-                			self.result = self.p
+					self.solve_for = "Solve for n or p"
+					if self.material_type == "N-type": 
+						self.n = float(self.Ni * np.exp((self.EF - self.Ei) / (Kb * self.T)))
+						self.result = self.n
+					else:
+						self.p = float(self.Ni * np.exp((self.EF + self.Ei) / (Kb * self.T)))
+						self.result = self.p
                             
                 	case 5:  # Solve for Ni
-                		self.solve_for = "Solve for n or p"
-                		if self.material_type == "N-type"  
-                			self.Ni = float(self.n / np.exp((self.EF - self.Ei) / (Kb * self.T)))
-                    else:
-                        	self.Ni = float(self.p / np.exp((self.EF + self.Ei) / (Kb * self.T)))
-                		self.result = self.Ni
+					self.solve_for = "Solve for n or p"
+					if self.material_type == "N-type":
+						self.Ni = float(self.n / np.exp((self.EF - self.Ei) / (Kb * self.T)))
+					else:
+						self.Ni = float(self.p / np.exp((self.EF + self.Ei) / (Kb * self.T)))
+					self.result = self.Ni
+        
         else: #EF = (Ev or Ec) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / (p for Ev and n for Ec))
         		match self.option:
             		case 1:  # Solve for EF
-                		self.solve_for = "Solve for EF with Ev or Ec"
-                    	if self.material_type == "N-type"  
-                			self.EF = float(self.Ec - (Kb * self.T) * np.log(self.Nc / self.n))
-                    else:
-                        	self.EF = float(self.Ev + (Kb * self.T) * np.log(self.Nv / self.p))
-                		self.result = self.EF
+					self.solve_for = "Solve for EF with Ev or Ec"
+					if self.material_type == "N-type":  
+						self.EF = float(self.Ec - (Kb * self.T) * np.log(self.Nc / self.n))
+					else:
+						self.EF = float(self.Ev + (Kb * self.T) * np.log(self.Nv / self.p))
+					self.result = self.EF
 
             		case 2:  # Solve for Ec or Ev
-                		self.solve_for = "Solve for Ec or Ev"
-                		if self.material_type == "N-type"  
-                			self.Ec = float(self.EF + (Kb * self.T) * np.log(self.Nc / self.n))
-                        self.result = self.Ev
-                    else:
-                        	self.Ev = float(self.EF - (Kb * self.T) * np.log(self.Nv / self.p))
+					self.solve_for = "Solve for Ec or Ev"
+					if self.material_type == "N-type":
+						self.Ec = float(self.EF + (Kb * self.T) * np.log(self.Nc / self.n))
+						self.result = self.Ev
+					else:
+						self.Ev = float(self.EF - (Kb * self.T) * np.log(self.Nv / self.p))
                 			self.result = self.Ev
 
             		case 3:  # Solve for T
-                    self.solve_for = "Solve for T"
-                		if self.material_type == "N-type"  
-                			self.T = float((self.Ec - self.EF) / (Kb * np.log(self.Nc / self.n)))
-                    else:
-                        	self.T = float((self.EF - self.EV) / (Kb * np.log(self.Nv / self.p)))
-                		self.result = self.T
+					self.solve_for = "Solve for T"
+					if self.material_type == "N-type":
+						self.T = float((self.Ec - self.EF) / (Kb * np.log(self.Nc / self.n)))
+					else:
+						self.T = float((self.EF - self.EV) / (Kb * np.log(self.Nv / self.p)))
+					self.result = self.T
                             
                 	case 4:  # Solve for Nc or Np
-                		self.solve_for = "Solve for Nc or Np"
-                		if self.material_type == "N-type"  
-                			self.Nc = float(self.n * np.exp((self.Ec - self.EF) / (Kb * self.T)))
-                        	self.result = self.Nc
-                    else:
-                        	self.Nv = float(self.p * np.exp((self.EF - self.Ev) / (Kb * self.T)))
-                			self.result = self.Nv
-                            
-                case 5:  # Solve for n or p
-                		self.solve_for = "Solve for n or p"
-                		if self.material_type == "N-type"  
-                			self.n = float(self.Nc / np.exp((self.Ec - self.EF) / (Kb * self.T)))
-                        	self.result = self.n
-                    else:
-                        	self.p = float(self.NV / np.exp((self.EF - self.Ev) / (Kb * self.T)))
-                			self.result = self.p
+					self.solve_for = "Solve for Nc or Np"
+					if self.material_type == "N-type":
+						self.Nc = float(self.n * np.exp((self.Ec - self.EF) / (Kb * self.T)))
+						self.result = self.Nc
+					else:
+						self.Nv = float(self.p * np.exp((self.EF - self.Ev) / (Kb * self.T)))
+						self.result = self.Nv
+                 
+                	case 5:  # Solve for n or p
+					self.solve_for = "Solve for n or p"
+					if self.material_type == "N-type":
+						self.n = float(self.Nc / np.exp((self.Ec - self.EF) / (Kb * self.T)))
+						self.result = self.n
+					else:
+						self.p = float(self.NV / np.exp((self.EF - self.Ev) / (Kb * self.T)))
+						self.result = self.p
             
-
-
     def _report(self):
         format_result: str = ""
         super()._report()
@@ -452,31 +451,37 @@ class fermi_level_calculator(Calculator):
         if self.redo_var == "1":
             return
         elif self.redo_var == "2":
-            if self.type == "nᵢ^2 = (n * p) and  P + Nd = n + Na":
+            if self.type == "Ei = (Eg / 2) + (Kb * T / 2) * ln(Nv / Nc)":
                 print(f"""Current values:
-                    Ni: {self.Ni:.3e}
-                    Na: {self.Na:.3e}
-                    Nd: {self.Nd:.3e}
-                    p: {self.p:.3e}
-                    n: {self.n:.3e}""")
+                		Ei: {round(float(self.Ei), 3)} eV
+                  	Eg: {round(float(self.Eg), 3)} eV
+                   	T:  {round(float(self.T), 3)} °K
+                   	Nc: {self.Nc:.3e} cm^(-3)
+                   	Nv: {self.Nv:.3e} cm^(-3)""")
                 press_enter_to_continue()
                 while True:
                     var_change = input("""
                         Input for variable to change:
-                            1.- Ni
-                            2.- Na
-                            3.- Nd
+                            1.- Ei
+                            2.- Eg
+                            3.- T
+                            4.- Nc
+                            5.- Nv
                             0.- Exit
                             """).strip()
                     match var_change:
                         case "1":
-                            self.Ni = get_float_input("Enter Ni: ", allow_zero=False)
+                            self.Ei = get_float_input("Enter Ei: ", allow_zero=False)
                             break
                         case "2":
-                            self.Na = get_float_input("Enter Na: ", allow_zero=False)
+                            self.Eg = get_float_input("Enter Eg: ", allow_zero=False)
                             break
                         case "3":
-                            self.Nd = get_float_input("Enter Nd: ", allow_zero=False)
+                            self.T = get_float_input("Enter T: ", allow_zero=False)
+                        case "4":
+                            self.Nc = get_float_input("Enter Nc: ", allow_zero=False)
+                        case "5":
+                            self.Nv = get_float_input("Enter Nv: ", allow_zero=False)
                             break
                         case "0":
                                 self.redo_var = ""
@@ -484,74 +489,321 @@ class fermi_level_calculator(Calculator):
                         case _:
                             print("Invalid input")
 
-                    print(f"""New values:
-                        Ni: {self.Ni:.3e}
-                        Na: {self.Na:.3e}
-                        Nd: {self.Nd:.3e}
-                        p: {self.p:.3e}
-                        n: {self.n:.3e}""")
-                    press_enter_to_continue()
-            else:
-                print(f"""Current values:
-                    Ni: {self.Ni:.3e}
-                    p: {self.p:.3e}
-                    n: {self.n:.3e}""")
-                press_enter_to_continue()
-                while True:
-                    var_change = input("""
-                        Input for variable to change:
-                            1.- Ni
-                            2.- n
-                            3.- p
-                            0.- Exit
-                            """).strip()
-                    match var_change:
-                        case "1":
-                            self.Ni = get_float_input("Enter Ni (or press Enter for 0): ")
-                            break
-                        case "2":
-                            self.n = get_float_input("Enter n (or press Enter for 0): ")
-                            break
-                        case "3":
-                            self.p = get_float_input("Enter p (or press Enter for 0): ")
-                            break
-                        case "0":
-                            self.redo_var = ""
-                            return
-                        case _:
-                            print("Invalid input")
-
                 while True:
                     var_recalc = input("""
-                        Input for variable to calculate:
-                            1.- Ni
-                            2.- n
-                            3.- p
-                            0.- Exit
-                            """).strip()
+                Input for variable to calculate:
+                    1.- Ei
+                    2.- Eg
+                    3.- T
+                    4.- Nc
+                    5.- Nv
+                    0.- Exit
+                    """).strip()
                     if var_change == var_recalc:
                         print("cannot change and recalculate the same variable (results would not change)")
                         continue
                     match var_recalc:
                         case "1":
-                            self.Ni = 0.0
+                            self.Ei = 0.0
                             break
+    
                         case "2":
-                            self.n = 0.0
+                            self.Eg = 0.0
                             break
+    
                         case "3":
-                            self.p = 0.0
+                            self.T = 0.0
+                            break
+    
+                        case "4":
+                            self.Nc = 0.0
+                            break
+    
+                        case "5":
+                            self.Nv = 0.0
                             break
                         case "0":
-                            self.redo_var = ""
                             return
                         case _:
                             print("Invalid input")
+                    
+            		print(f"""New values:
+                        Ei: {self.Ei:.3e}
+                        Eg: {self.Eg:.3e}
+                        T:  {self.T:.3e}
+                        Nc: {self.Nc:.3e}
+                        Nv: {self.Nv:.3e}""")
+            		press_enter_to_continue()
+                    
+            elif self.type == "EF = Ei +- (Kb * T) * ln((n or p) / Ni)":
+                change: str = ""
+                if self.material_type == "N-type":
+                		print(f"""Current values:
+                    		EF: {round(float(self.EF), 3)} eV
+                      	Ei: {round(float(self.Ei), 3)} eV
+                       	T:  {round(float(self.T), 3)} °K
+                       	n:  {self.n:.3e} cm^(-3)
+                       	Ni: {self.Ni:.3e} cm^(-3)""")
+                    while True:
+                        change = input("Change to p instead of n: (y/n): ").strip().lower()
+                        if change in "yn":
+                            break
+                        else:
+                            print("Invalid input") 
+                else: 
+                		print(f"""Current values:
+                    		EF: {round(float(self.EF), 3)} eV
+                      	Ei: {round(float(self.Ei), 3)} eV
+                       	T:  {round(float(self.T), 3)} °K
+                       	p:  {self.p:.3e} cm^(-3)
+                       	Ni: {self.Ni:.3e} cm^(-3)""")
+                    while True:
+                        change = input("Change to n instead of p: (y/n): ").strip().upper()
+                        if change in "YN":
+                            break
+                        else:
+                            print("Invalid input")
+                
+                while True:
+                    var_change = input("""
+                        Input for variable to change:
+                            1.- EF
+                            2.- Ei
+                            3.- T
+                            4.- p or n
+                            5.- Ni
+                            0.- Exit
+                            """).strip()
+                    match var_change:
+                        case "1":
+                            self.Ei = get_float_input("Enter Ei: ", allow_zero=False)
+                            break
+                        case "2":
+                            self.Eg = get_float_input("Enter Eg: ", allow_zero=False)
+                            break
+                        case "3":
+                            self.T = get_float_input("Enter T: ", allow_zero=False)
+                        case "4":
+                        		if self.material_type == "N-Type" or change == "Y":
+                            		self.n = get_float_input("Enter n: ", allow_zero=False)
+                        		else:
+                                	self.p = get_float_input("Enter p: ", allow_zero=False)
+                        case "5":
+                            self.Ni = get_float_input("Enter Ni: ", allow_zero=False)
+                            break
+                        case "0":
+                                self.redo_var = ""
+                                return
+                        case _:
+                            print("Invalid input")
 
-                print(f"""New values:
-                    Ni: {self.Ni:.3e}
-                    p: {self.p:.3e}
-                    n: {self.n:.3e}""")
+                while True:
+                    var_recalc = input("""
+                Input for variable to calculate:
+                    1.- Ei
+                    2.- Eg
+                    3.- T
+                    4.- Nc
+                    5.- Nv
+                    0.- Exit
+                    """).strip()
+                    if var_change == var_recalc:
+                        print("cannot change and recalculate the same variable (results would not change)")
+                        continue
+                    match var_recalc:
+                        case "1":
+                            self.EF = 0.0
+                            break
+    
+                        case "2":
+                            self.Ei = 0.0
+                            break
+    
+                        case "3":
+                            self.T = 0.0
+                            break
+    
+                        case "4":
+                            if self.material_type == "N-Type" or change == "Y":
+                            		self.n = 0
+                        		else:
+                                	self.p = 0
+                            break
+    
+                        case "5":
+                            self.Ni = 0.0
+                            break
+                        case "0":
+                            return
+                        case _:
+                            print("Invalid input")
+                    
+            		if self.material_type == "N-Type" or change == "Y":
+                		print(f"""New values:
+                        EF: {self.EF:.3e}
+                        Ei: {self.Ei:.3e}
+                        T:  {self.T:.3e}
+                        n: {self.n:.3e}
+                        Nv: {self.Ni:.3e}""")
+            		else: 
+                    print(f"""New values:
+                        EF: {self.EF:.3e}
+                        Ei: {self.Ei:.3e}
+                        T:  {self.T:.3e}
+                        p: {self.p:.3e}
+                        Nv: {self.Ni:.3e}""")
+                    
                 press_enter_to_continue()
+            
+            else: #EF = (Ev or Ec) +- (Kb * T) * ln((Nv for Ev or Nc for Ec) / (p for Ev and n for Ec))
+                change: str = ""
+                if self.material_type == "N-type":
+                		print(f"""Current values:
+                    		EF: {round(float(self.EF), 3)} eV
+                      	Ec: {round(float(self.Ec), 3)} eV
+                       	T:  {round(float(self.T), 3)} °K
+                       	n:  {self.n:.3e} cm^(-3)
+                       	Nc: {self.Nc:.3e} cm^(-3)""")
+                    while True:
+                        change = input("Change to Ev and Nv and p instead of Ec and Nc and n: (y/n): ").strip().lower()
+                        if change in "yn":
+                            break
+                        else:
+                            print("Invalid input") 
+                else: 
+                		print(f"""Current values:
+                    		EF: {round(float(self.EF), 3)} eV
+                      	Ev: {round(float(self.Ev), 3)} eV
+                       	T:  {round(float(self.T), 3)} °K
+                       	p:  {self.p:.3e} cm^(-3)
+                       	Nv: {self.Nv:.3e} cm^(-3)""")
+                    while True:
+                        change = input("Change to Ec and Nc and n instead of Ev and Nv and p: (y/n): ").strip().upper()
+                        if change in "YN":
+                            break
+                        else:
+                            print("Invalid input")
+                
+                while True:
+                    var_change = input("""
+                        Input for variable to change:
+                            1.- EF
+                            2.- Ec or Ev
+                            3.- T
+                            4.- p or n
+                            5.- Nc or Nv
+                            0.- Exit
+                            """).strip()
+                    match var_change:
+                        case "1":
+                            self.Ei = get_float_input("Enter Ei: ", allow_zero=False)
+                            break
+                        case "2":
+                            if self.material_type == "N-Type" or change == "Y":
+                            		self.Ec = get_float_input("Enter Ec: ", allow_zero=False)
+                        		else:
+                                	self.Ev = get_float_input("Enter Ev: ", allow_zero=False)
+                            break
+                        case "3":
+                            self.T = get_float_input("Enter T: ", allow_zero=False)
+                        case "4":
+                        		if self.material_type == "N-Type" or change == "Y":
+                            		self.n = get_float_input("Enter n: ", allow_zero=False)
+                        		else:
+                                	self.p = get_float_input("Enter p: ", allow_zero=False)
+                        case "5":
+                            if self.material_type == "N-Type" or change == "Y":
+                            		self.Nc = get_float_input("Enter Nc: ", allow_zero=False)
+                        		else:
+                                	self.Nv = get_float_input("Enter Nv: ", allow_zero=False)
+                            break
+                        case "0":
+                                self.redo_var = ""
+                                return
+                        case _:
+                            print("Invalid input")
+
+                while True:
+                    var_recalc = input("""
+                Input for variable to calculate:
+                    1.- EF
+                    2.- Ec or Ev
+                    3.- T
+                    4.- n or p
+                    5.- Nc or Nv
+                    0.- Exit
+                    """).strip()
+                    if var_change == var_recalc:
+                        print("cannot change and recalculate the same variable (results would not change)")
+                        continue
+                    match var_recalc:
+                        case "1":
+                            self.EF = 0.0
+                            break
+    
+                        case "2":
+                            if self.material_type == "N-Type" or change == "Y":
+                            		self.Ec = 0
+                                if change == "Y"
+                                		self.n = get_float_input("Enter n: ", allow_zero=False)
+                                		self.Nc = get_float_input("Enter Nc: ", allow_zero=False)
+                        		else:
+                                	self.Ev = 0
+                                	if change == "y":
+                                    	self.p = get_float_input("Enter p: ", allow_zero=False)
+                                		self.Nv = get_float_input("Enter Nv: ", allow_zero=False)
+                            break
+    
+                        case "3":
+                            self.T = 0.0
+                            break
+    
+                        case "4":
+                            if self.material_type == "N-Type" or change == "Y":
+                            		self.n = 0
+                                if change == "Y"
+                                		self.Ec = get_float_input("Enter Ec: ", allow_zero=False)
+                                		self.Nc = get_float_input("Enter Nc: ", allow_zero=False)
+                        		else:
+                                	self.p = 0
+                                	if change == "y":
+                                    	self.Ev = get_float_input("Enter Ev: ", allow_zero=False)
+                                		self.Nv = get_float_input("Enter Nv: ", allow_zero=False)
+                            break
+    
+                        case "5":
+                            if self.material_type == "N-Type" or change == "Y":
+                            		self.Nc = 0
+                                if change == "Y"
+                                		self.Ec = get_float_input("Enter Ec: ", allow_zero=False)
+                                		self.n = get_float_input("Enter n: ", allow_zero=False)
+                        		else:
+                                	self.Nv = 0
+                                	if change == "y":
+                                    	self.Ev = get_float_input("Enter Ev: ", allow_zero=False)
+                                		self.p = get_float_input("Enter p: ", allow_zero=False)
+                            break
+                        case "0":
+                            return
+                        case _:
+                            print("Invalid input")
+                    
+            		if self.material_type == "N-Type" or change == "Y":
+                		print(f"""New values:
+                        EF: {self.EF:.3e}
+                        Ec: {self.Ec:.3e}
+                        T:  {self.T:.3e}
+                        n:  {self.n:.3e}
+                        Nc: {self.Nc:.3e}""")
+            		else: 
+                    print(f"""New values:
+                        EF: {self.EF:.3e}
+                        Ev: {self.Ev:.3e}
+                        T:  {self.T:.3e}
+                        p:  {self.p:.3e}
+                        Nv: {self.Nv:.3e}""")
+                    
+                press_enter_to_continue()
+                
         else:
             return
