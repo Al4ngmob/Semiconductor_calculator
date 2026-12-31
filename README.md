@@ -52,21 +52,44 @@ nᵢ² = n · p      and      p + Nd = n + Na
 
 ---
 
+### 3. `fermi_level_calculator` (`fermi_level_calculator.py`)
+Solves for any unknown variable across three Fermi energy level (`EF` and `Ei`) equations by entering `0` for the target variable, while also classifying material type and checking for degenerate doping:
+
+```text
+1. Intrinsic Fermi Level:         Ei = (Eg / 2) + (kB · T / 2) · ln(Nv / Nc)
+2. Relative to Intrinsic Level:   EF = Ei ± (kB · T) · ln((n or p) / nᵢ)
+3. Relative to Band Edges:        EF = (Ec or Ev) ∓ (kB · T) · ln((Nc or Nv) / (n or p))
+```
+
+* **Constants Used:** Boltzmann constant `kB = 8.617 × 10⁻⁵ eV/K`
+* **Formula Modes & Supported Variables:**
+  1. **Intrinsic Fermi Level (`Ei`):** Solves for `Ei`, `Eg`, `T`, `Nv`, or `Nc`. Includes 300 K material presets (`Si`, `Ge`, `GaAs`, `InP`) taking `Ev = 0 eV` as reference (`Ec = Eg`).
+  2. **Extrinsic `EF` Relative to `Ei`:** Solves for `EF`, `Ei`, `T`, `n` (N-type), `p` (P-type), or `nᵢ`, and reports whether the material is `N-type`, `P-type`, or `Intrinsic`.
+  3. **Extrinsic `EF` Relative to Band Edges (`Ec` / `Ev`):** Solves for `EF`, `Ec`/`Ev`, `T`, `Nc`/`Nv`, or `n`/`p`, and triggers a degenerate semiconductor warning if `EF ≥ Ec` (N-type) or `EF ≤ Ev` (P-type).
+* **Interactive Recalculation (`_redo`):** Allows modifying an input parameter and solving for a different variable without restarting the calculator.
+
+---
+
 ## Project Structure
 
 ```text
-├── main.py             # Entry point, main loop, and calculator selector menu
-├── calculator.py       # Base Calculator class providing standardized CLI banners/methods
-└── Ni_calculator.py    # Intrinsic (Ni_temp_dependant) and carrier concentration (major_minor_calculator) calculators
+├── main.py                       # Entry point, main loop, and calculator selector menu
+├── utils.py                      # Shared CLI input validation and prompt helpers
+└── calculators/
+    ├── base.py                   # Base Calculator class providing standardized CLI lifecycle
+    ├── Ni_calculator.py          # Intrinsic (Ni_temp_dependant) and carrier (major_minor_calculator) calculators
+    └── fermi_level_calculator.py # Intrinsic and extrinsic Fermi level calculator (fermi_level_calculator)
 ```
 
 ### Architecture & Workflow
-Every calculator inherits from `Calculator` (`calculator.py`) and follows a consistent lifecycle orchestrated by `select()` in `main.py`:
-1. `info()` — Displays required input formats, units, and constants.
-2. `options()` — Prompts the user to select which variable or mode to solve for.
-3. `database()` *(optional)* — Lets the user load 300 K textbook material presets or enter custom values.
-4. `calculate()` — Prompts for remaining variables, validates against division by zero, and computes the result using NumPy.
-5. `report()` — Prints the formatted result alongside all parameter values and material classification.
+Every calculator inherits from `Calculator` (`calculators/base.py`) and follows a consistent lifecycle orchestrated by `main.py`:
+1. `_info()` — Displays required input formats, units, and physical constants.
+2. `_choose_form()` / `options()` — Prompts the user to select the equation or variable mode.
+3. `_database()` — Lets the user load 300 K textbook material presets or enter custom values.
+4. `_inputs()` & `_chk_for_var()` — Prompts for parameters and identifies which variable (`0.0`) to solve for.
+5. `_calculate()` — Validates against zero-division and invalid logarithm inputs, then computes the result using NumPy.
+6. `_report()` — Prints the formatted result, parameter summary, material type, and degenerate doping warnings.
+7. `_redo()` — Lets the user adjust a parameter and recalculate another variable on the fly.
 
 ---
 
@@ -94,6 +117,6 @@ python main.py
 ## Future Roadmap
 
 More semiconductor physics calculators will be added to `main.py` in future updates, such as:
-* Fermi level and intrinsic energy level calculations (`EF`, `Ei`)
 * Carrier mobility, resistivity, and conductivity
 * Drift and diffusion current densities
+* Built-in potential and depletion width in p-n junctions
